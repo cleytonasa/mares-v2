@@ -69,6 +69,52 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
     return MONTHLY_SALT_SUMMARIES[MONTHLY_SALT_SUMMARIES.length - 1]?.month || 11;
   }, [currentTime]);
 
+  // Lista completa de meses criados de Janeiro até o mês corrente
+  const visibleMonths = useMemo(() => {
+    const monthCatalog = [
+      { month: 1, monthName: 'Janeiro', shortMonth: 'Jan' },
+      { month: 2, monthName: 'Fevereiro', shortMonth: 'Fev' },
+      { month: 3, monthName: 'Março', shortMonth: 'Mar' },
+      { month: 4, monthName: 'Abril', shortMonth: 'Abr' },
+      { month: 5, monthName: 'Maio', shortMonth: 'Mai' },
+      { month: 6, monthName: 'Junho', shortMonth: 'Jun' },
+      { month: 7, monthName: 'Julho', shortMonth: 'Jul' },
+      { month: 8, monthName: 'Agosto', shortMonth: 'Ago' },
+      { month: 9, monthName: 'Setembro', shortMonth: 'Set' },
+      { month: 10, monthName: 'Outubro', shortMonth: 'Out' },
+      { month: 11, monthName: 'Novembro', shortMonth: 'Nov' },
+      { month: 12, monthName: 'Dezembro', shortMonth: 'Dez' },
+    ];
+    return monthCatalog
+      .filter((m) => m.month <= currentRealMonth)
+      .map((m) => {
+        const existing = MONTHLY_SALT_SUMMARIES.find((s) => s.month === m.month);
+        return (
+          existing || {
+            month: m.month,
+            monthName: m.monthName,
+            shortMonth: m.shortMonth,
+            year: new Date().getFullYear(),
+            vesselCount: 0,
+            concludedCount: 0,
+            operatingCount: 0,
+            confirmedCount: 0,
+            plannedCount: 0,
+            concludedTotalVolume: 0,
+            concludedScTotal: 0,
+            concludedSqTotal: 0,
+            scTotal: 0,
+            sqTotal: 0,
+            totalVolume: 0,
+            salinorVolume: 0,
+            sdbVolume: 0,
+            expVolume: 0,
+            cbtVolume: 0,
+          }
+        );
+      });
+  }, [currentRealMonth]);
+
   // O cronograma sempre inicia selecionado no mês corrente
   const [timelineMonth, setTimelineMonth] = useState<number>(currentRealMonth);
 
@@ -86,8 +132,8 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
 
   // Timeline month details & vessels separated by Operating, Scheduled (Confirmed/Planned), and Concluded
   const timelineMonthInfo = useMemo(() => {
-    return MONTHLY_SALT_SUMMARIES.find((m) => m.month === timelineMonth) || MONTHLY_SALT_SUMMARIES[MONTHLY_SALT_SUMMARIES.length - 1];
-  }, [timelineMonth]);
+    return visibleMonths.find((m) => m.month === timelineMonth) || visibleMonths[visibleMonths.length - 1];
+  }, [timelineMonth, visibleMonths]);
 
   const timelineVessels = useMemo(() => {
     const list = SALT_SHIPMENTS_2026.filter((v) => v.month === timelineMonth);
@@ -179,6 +225,8 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
     const plannedList = targetList.filter((v) => v.status === 'Previsto');
     const plannedVolume = plannedList.reduce((acc, v) => acc + v.totalVolumeTons, 0);
 
+    const useConcluded = concludedVolume > 0;
+
     return {
       totalVolume,
       scTotal,
@@ -200,6 +248,11 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
       operatingCount: operatingList.length,
       plannedVolume,
       plannedCount: plannedList.length,
+      displayTotalVolume: useConcluded ? concludedVolume : totalVolume,
+      displaySalinorVolume: useConcluded ? concludedSalinor : salinorVolume,
+      displaySdbVolume: useConcluded ? concludedSdb : sdbVolume,
+      displayExpVolume: useConcluded ? concludedExp : expVolume,
+      displayCbtVolume: useConcluded ? concludedCbt : cbtVolume,
     };
   }, [filteredVessels]);
 
@@ -392,7 +445,7 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
                   title="Retornar para o mês corrente"
                 >
                   <Clock className="w-2.5 h-2.5 text-cyan-400" />
-                  <span>Voltar ao Mês Atual ({MONTHLY_SALT_SUMMARIES.find((m) => m.month === currentRealMonth)?.shortMonth || 'Nov'})</span>
+                  <span>Voltar ao Mês Atual ({visibleMonths.find((m) => m.month === currentRealMonth)?.shortMonth || 'Dez'})</span>
                 </button>
               )}
             </div>
@@ -401,8 +454,8 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
             <div className="flex items-center gap-1.5 self-start sm:self-auto bg-slate-950/90 p-1 rounded-xl border border-slate-800 shadow-inner">
               <button
                 type="button"
-                onClick={() => setTimelineMonth((prev) => Math.max(MONTHLY_SALT_SUMMARIES[0]?.month || 1, prev - 1))}
-                disabled={timelineMonth <= (MONTHLY_SALT_SUMMARIES[0]?.month || 1)}
+                onClick={() => setTimelineMonth((prev) => Math.max(visibleMonths[0]?.month || 1, prev - 1))}
+                disabled={timelineMonth <= (visibleMonths[0]?.month || 1)}
                 className="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed text-slate-300 hover:text-white hover:bg-slate-800"
                 title="Ver mês anterior"
               >
@@ -424,8 +477,8 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
 
               <button
                 type="button"
-                onClick={() => setTimelineMonth((prev) => Math.min(MONTHLY_SALT_SUMMARIES[MONTHLY_SALT_SUMMARIES.length - 1]?.month || 12, prev + 1))}
-                disabled={timelineMonth >= (MONTHLY_SALT_SUMMARIES[MONTHLY_SALT_SUMMARIES.length - 1]?.month || 12)}
+                onClick={() => setTimelineMonth((prev) => Math.min(visibleMonths[visibleMonths.length - 1]?.month || currentRealMonth, prev + 1))}
+                disabled={timelineMonth >= (visibleMonths[visibleMonths.length - 1]?.month || currentRealMonth)}
                 className="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed text-slate-300 hover:text-white hover:bg-slate-800"
                 title="Ver próximo mês"
               >
@@ -436,8 +489,8 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
           </div>
 
           {/* Month Quick Jump Pills */}
-          <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
-            {MONTHLY_SALT_SUMMARIES.map((m) => {
+          <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap pb-1">
+            {visibleMonths.map((m) => {
               const isActive = timelineMonth === m.month;
               const isCurrent = m.month === currentRealMonth;
               return (
@@ -1386,13 +1439,13 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
                 <div className="flex justify-between text-xs font-bold mb-1">
                   <span className="text-cyan-300">SALINOR</span>
                   <span className="text-white">
-                    {filteredTotals.salinorVolume.toLocaleString('pt-BR')} ({((filteredTotals.salinorVolume / (filteredTotals.totalVolume || 1)) * 100).toFixed(1)}%)
+                    {filteredTotals.displaySalinorVolume.toLocaleString('pt-BR')} ({((filteredTotals.displaySalinorVolume / (filteredTotals.displayTotalVolume || 1)) * 100).toFixed(1)}%)
                   </span>
                 </div>
                 <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
                   <div
                     className="bg-cyan-500 h-full rounded-full transition-all duration-500"
-                    style={{ width: `${(filteredTotals.salinorVolume / (filteredTotals.totalVolume || 1)) * 100}%` }}
+                    style={{ width: `${(filteredTotals.displaySalinorVolume / (filteredTotals.displayTotalVolume || 1)) * 100}%` }}
                   />
                 </div>
               </div>
@@ -1402,13 +1455,13 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
                 <div className="flex justify-between text-xs font-bold mb-1">
                   <span className="text-amber-400">SDB (Diamante Branco)</span>
                   <span className="text-white">
-                    {filteredTotals.sdbVolume.toLocaleString('pt-BR')} ({((filteredTotals.sdbVolume / (filteredTotals.totalVolume || 1)) * 100).toFixed(1)}%)
+                    {filteredTotals.displaySdbVolume.toLocaleString('pt-BR')} ({((filteredTotals.displaySdbVolume / (filteredTotals.displayTotalVolume || 1)) * 100).toFixed(1)}%)
                   </span>
                 </div>
                 <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
                   <div
                     className="bg-amber-500 h-full rounded-full transition-all duration-500"
-                    style={{ width: `${(filteredTotals.sdbVolume / (filteredTotals.totalVolume || 1)) * 100}%` }}
+                    style={{ width: `${(filteredTotals.displaySdbVolume / (filteredTotals.displayTotalVolume || 1)) * 100}%` }}
                   />
                 </div>
               </div>
@@ -1435,10 +1488,10 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
                   <span className="px-1.5 py-0.2 rounded bg-indigo-900/60 text-[10px]">EXP</span>
                 </div>
                 <div className="text-base font-bold text-white mt-1">
-                  {filteredTotals.expVolume.toLocaleString('pt-BR')}
+                  {filteredTotals.displayExpVolume.toLocaleString('pt-BR')}
                 </div>
                 <span className="text-[10px] text-slate-400 mt-0.5 block">
-                  {((filteredTotals.expVolume / (filteredTotals.totalVolume || 1)) * 100).toFixed(1)}% do volume
+                  {((filteredTotals.displayExpVolume / (filteredTotals.displayTotalVolume || 1)) * 100).toFixed(1)}% do volume
                 </span>
               </div>
 
@@ -1455,10 +1508,10 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
                   <span className="px-1.5 py-0.2 rounded bg-cyan-900/60 text-[10px]">CBT</span>
                 </div>
                 <div className="text-base font-bold text-white mt-1">
-                  {filteredTotals.cbtVolume.toLocaleString('pt-BR')}
+                  {filteredTotals.displayCbtVolume.toLocaleString('pt-BR')}
                 </div>
                 <span className="text-[10px] text-slate-400 mt-0.5 block">
-                  {((filteredTotals.cbtVolume / (filteredTotals.totalVolume || 1)) * 100).toFixed(1)}% do volume
+                  {((filteredTotals.displayCbtVolume / (filteredTotals.displayTotalVolume || 1)) * 100).toFixed(1)}% do volume
                 </span>
               </div>
             </div>
@@ -1468,13 +1521,14 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
 
       {/* Filter and Search Bar */}
       <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-3 sm:p-4 shadow-xl">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Month Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 lg:pb-0">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1 hidden sm:inline">
+        <div className="flex flex-col gap-3">
+          {/* Month Pills (Jan até o mês corrente, todos visíveis sem corte) */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">
               Mês:
             </span>
             <button
+              type="button"
               onClick={() => setSelectedMonth('ALL')}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                 selectedMonth === 'ALL'
@@ -1482,13 +1536,14 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
                   : 'bg-slate-950 text-slate-400 hover:text-white hover:bg-slate-800'
               }`}
             >
-              Todos ({MONTHLY_SALT_SUMMARIES.length} meses)
+              Todos ({visibleMonths.length} {visibleMonths.length === 1 ? 'mês' : 'meses'})
             </button>
-            {MONTHLY_SALT_SUMMARIES.map((m) => {
+            {visibleMonths.map((m) => {
               const isCurrent = m.month === currentRealMonth;
               const isSelected = selectedMonth === m.month;
               return (
                 <button
+                  type="button"
                   key={m.month}
                   onClick={() => setSelectedMonth(m.month)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer flex items-center gap-1 ${
@@ -1510,7 +1565,7 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
           </div>
 
           {/* Search Input & Secondary Filters */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap pt-2.5 border-t border-slate-800/70">
             {/* Status Filter */}
             <select
               value={selectedStatus}
@@ -1547,7 +1602,7 @@ export const SaltShipmentsDashboard: React.FC<SaltShipmentsDashboardProps> = ({
             </select>
 
             {/* Search Input */}
-            <div className="relative min-w-[160px] sm:min-w-[200px]">
+            <div className="relative flex-1 min-w-[180px] sm:max-w-xs">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
