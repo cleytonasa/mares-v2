@@ -1,6 +1,6 @@
 // Oficial Line-Up & Histórico de Embarque de Sal a Granel - INTERSAL (TERMISA)
 // Período: Janeiro a Dezembro de 2026
-// Atualizado em: 03/12/2026 17:50
+// Atualizado em: 08/12/2026 10:14
 // Gerado automaticamente via sincronizador Intersal
 
 export interface SaltVesselRecord {
@@ -99,7 +99,7 @@ export const SALT_SHIPMENTS_2026: SaltVesselRecord[] = [
     "dwt": 31911,
     "eta": "10/01/2026 00:01",
     "etb": "10/01/2026 11:57",
-    "etd": "15/04/2026 10:30",
+    "etd": "15/01/2026 10:30",
     "status": "Concluído",
     "scVolumeTons": 24600,
     "sqVolumeTons": 0,
@@ -997,12 +997,12 @@ export const SALT_SHIPMENTS_2026: SaltVesselRecord[] = [
     "vesselName": "PARAGON",
     "loaMeters": 176.82,
     "dwt": 31911,
-    "eta": "08/12/2026 00:01",
-    "etb": "08/12/2026 08:00",
+    "eta": "04/12/2026 00:20",
+    "etb": "08/12/2026 07:30",
     "etd": "11/12/2026 12:00",
-    "status": "Previsto",
-    "scVolumeTons": 31550,
-    "sqVolumeTons": 0,
+    "status": "Em operação",
+    "scVolumeTons": 13400,
+    "sqVolumeTons": 18150,
     "totalVolumeTons": 31550,
     "trafficType": "CBT",
     "trafficLabel": "Cabotagem",
@@ -1015,8 +1015,8 @@ export const SALT_SHIPMENTS_2026: SaltVesselRecord[] = [
     "id": "sln2026042",
     "visitCode": "SLN2026042",
     "vesselName": "STAR ANTARES",
-    "loaMeters": 0,
-    "dwt": 0,
+    "loaMeters": 199.9,
+    "dwt": 61258,
     "eta": "08/12/2026 00:01",
     "etb": "11/12/2026 13:00",
     "etd": "15/12/2026 12:00",
@@ -1396,14 +1396,14 @@ export const MONTHLY_SALT_SUMMARIES: MonthlySaltSummary[] = [
     "year": 2026,
     "vesselCount": 6,
     "concludedCount": 0,
-    "operatingCount": 0,
+    "operatingCount": 1,
     "confirmedCount": 0,
-    "plannedCount": 6,
+    "plannedCount": 5,
     "concludedTotalVolume": 0,
     "concludedScTotal": 0,
     "concludedSqTotal": 0,
-    "scTotal": 226050,
-    "sqTotal": 0,
+    "scTotal": 207900,
+    "sqTotal": 18150,
     "totalVolume": 226050,
     "salinorVolume": 226050,
     "sdbVolume": 0,
@@ -1416,7 +1416,7 @@ export const MONTHLY_SALT_SUMMARIES: MonthlySaltSummary[] = [
   }
 ];
 
-export const LINEUP_LAST_UPDATED = '03/12/2026 17:50';
+export const LINEUP_LAST_UPDATED = '08/12/2026 10:14';
 
 export const OVERALL_TOTALS = {
   "concludedTotalTons": 1657269,
@@ -1437,11 +1437,11 @@ export const OVERALL_TOTALS = {
   "cbtTotalTons": 675333,
   "monthlyAverageTons": 150661,
   "vesselAverageTons": 35261,
-  "operatingTotalTons": 0,
-  "operatingVessels": 0,
+  "operatingTotalTons": 31550,
+  "operatingVessels": 1,
   "confirmedVessels": 0,
-  "plannedTotalTons": 226050,
-  "plannedVessels": 6,
+  "plannedTotalTons": 194500,
+  "plannedVessels": 5,
   "totalProgrammedTons": 1883319
 };
 
