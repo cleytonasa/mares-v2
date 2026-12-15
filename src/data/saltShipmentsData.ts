@@ -1,6 +1,6 @@
 // Oficial Line-Up & Histórico de Embarque de Sal a Granel - INTERSAL (TERMISA)
 // Período: Janeiro a Dezembro de 2026
-// Atualizado em: 12/12/2026 08:37
+// Atualizado em: 14/12/2026 17:50
 // Gerado automaticamente via sincronizador Intersal
 
 export interface SaltVesselRecord {
@@ -1041,9 +1041,9 @@ export const SALT_SHIPMENTS_2026: SaltVesselRecord[] = [
     "etb": "15/12/2026 14:00",
     "etd": "19/12/2026 12:00",
     "status": "Previsto",
-    "scVolumeTons": 45300,
+    "scVolumeTons": 45450,
     "sqVolumeTons": 0,
-    "totalVolumeTons": 45300,
+    "totalVolumeTons": 45450,
     "trafficType": "EXP",
     "trafficLabel": "Exportação",
     "shipper": "SALINOR",
@@ -1054,18 +1054,18 @@ export const SALT_SHIPMENTS_2026: SaltVesselRecord[] = [
   {
     "id": "sln2026044",
     "visitCode": "SLN2026044",
-    "vesselName": "SEA EAGLE",
+    "vesselName": "TBN",
     "loaMeters": 0,
     "dwt": 0,
-    "eta": "22/12/2026 00:01",
-    "etb": "22/12/2026 08:00",
-    "etd": "25/12/2026 10:00",
+    "eta": "23/12/2026 00:01",
+    "etb": "23/12/2026 08:00",
+    "etd": "26/12/2026 10:00",
     "status": "Previsto",
     "scVolumeTons": 33000,
     "sqVolumeTons": 0,
     "totalVolumeTons": 33000,
-    "trafficType": "EXP",
-    "trafficLabel": "Exportação",
+    "trafficType": "CBT",
+    "trafficLabel": "Cabotagem",
     "shipper": "SALINOR",
     "month": 12,
     "monthName": "Dezembro",
@@ -1077,33 +1077,13 @@ export const SALT_SHIPMENTS_2026: SaltVesselRecord[] = [
     "vesselName": "TBN",
     "loaMeters": 0,
     "dwt": 0,
-    "eta": "23/12/2026 00:01",
-    "etb": "25/12/2026 12:00",
-    "etd": "27/12/2026 16:00",
+    "eta": "26/12/2026 00:01",
+    "etb": "26/12/2026 12:00",
+    "etd": "30/12/2026 14:00",
     "status": "Previsto",
-    "scVolumeTons": 27700,
+    "scVolumeTons": 47000,
     "sqVolumeTons": 0,
-    "totalVolumeTons": 27700,
-    "trafficType": "CBT",
-    "trafficLabel": "Cabotagem",
-    "shipper": "SALINOR",
-    "month": 12,
-    "monthName": "Dezembro",
-    "year": 2026
-  },
-  {
-    "id": "sln2026046",
-    "visitCode": "SLN2026046",
-    "vesselName": "TBN",
-    "loaMeters": 0,
-    "dwt": 0,
-    "eta": "27/12/2026 00:01",
-    "etb": "28/12/2026 08:00",
-    "etd": "31/12/2026 15:00",
-    "status": "Previsto",
-    "scVolumeTons": 40000,
-    "sqVolumeTons": 0,
-    "totalVolumeTons": 40000,
+    "totalVolumeTons": 47000,
     "trafficType": "CBT",
     "trafficLabel": "Cabotagem",
     "shipper": "SALINOR",
@@ -1394,29 +1374,29 @@ export const MONTHLY_SALT_SUMMARIES: MonthlySaltSummary[] = [
     "monthName": "Dezembro",
     "shortMonth": "Dez",
     "year": 2026,
-    "vesselCount": 6,
+    "vesselCount": 5,
     "concludedCount": 1,
     "operatingCount": 1,
     "confirmedCount": 0,
-    "plannedCount": 4,
+    "plannedCount": 3,
     "concludedTotalVolume": 31550,
     "concludedScTotal": 6400,
     "concludedSqTotal": 25150,
-    "scTotal": 201100,
+    "scTotal": 180550,
     "sqTotal": 25150,
-    "totalVolume": 226250,
-    "salinorVolume": 226250,
+    "totalVolume": 205700,
+    "salinorVolume": 205700,
     "sdbVolume": 0,
     "salinorConcludedVolume": 31550,
     "sdbConcludedVolume": 0,
-    "expVolume": 127000,
-    "cbtVolume": 99250,
+    "expVolume": 94150,
+    "cbtVolume": 111550,
     "expConcludedVolume": 0,
     "cbtConcludedVolume": 31550
   }
 ];
 
-export const LINEUP_LAST_UPDATED = '12/12/2026 08:37';
+export const LINEUP_LAST_UPDATED = '14/12/2026 17:50';
 
 export const OVERALL_TOTALS = {
   "concludedTotalTons": 1688819,
@@ -1440,9 +1420,9 @@ export const OVERALL_TOTALS = {
   "operatingTotalTons": 48700,
   "operatingVessels": 1,
   "confirmedVessels": 0,
-  "plannedTotalTons": 146000,
-  "plannedVessels": 4,
-  "totalProgrammedTons": 1883519
+  "plannedTotalTons": 125450,
+  "plannedVessels": 3,
+  "totalProgrammedTons": 1862969
 };
 
 /**
