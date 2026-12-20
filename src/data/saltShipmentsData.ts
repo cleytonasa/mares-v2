@@ -1,6 +1,6 @@
 // Oficial Line-Up & Histórico de Embarque de Sal a Granel - INTERSAL (TERMISA)
 // Período: Janeiro a Dezembro de 2026
-// Atualizado em: 16/12/2026 09:44
+// Atualizado em: 20/12/2026 14:56
 // Gerado automaticamente via sincronizador Intersal
 
 export interface SaltVesselRecord {
@@ -1039,11 +1039,11 @@ export const SALT_SHIPMENTS_2026: SaltVesselRecord[] = [
     "dwt": 57352,
     "eta": "09/12/2026 04:30",
     "etb": "15/12/2026 17:30",
-    "etd": "19/12/2026 12:00",
-    "status": "Em operação",
-    "scVolumeTons": 45450,
+    "etd": "20/12/2026 12:36",
+    "status": "Concluído",
+    "scVolumeTons": 45233,
     "sqVolumeTons": 0,
-    "totalVolumeTons": 45450,
+    "totalVolumeTons": 45233,
     "trafficType": "EXP",
     "trafficLabel": "Exportação",
     "shipper": "SALINOR",
@@ -1375,54 +1375,54 @@ export const MONTHLY_SALT_SUMMARIES: MonthlySaltSummary[] = [
     "shortMonth": "Dez",
     "year": 2026,
     "vesselCount": 5,
-    "concludedCount": 2,
-    "operatingCount": 1,
+    "concludedCount": 3,
+    "operatingCount": 0,
     "confirmedCount": 0,
     "plannedCount": 2,
-    "concludedTotalVolume": 80250,
-    "concludedScTotal": 55100,
+    "concludedTotalVolume": 125483,
+    "concludedScTotal": 100333,
     "concludedSqTotal": 25150,
-    "scTotal": 178384,
+    "scTotal": 178167,
     "sqTotal": 25150,
-    "totalVolume": 203534,
-    "salinorVolume": 203534,
+    "totalVolume": 203317,
+    "salinorVolume": 203317,
     "sdbVolume": 0,
-    "salinorConcludedVolume": 80250,
+    "salinorConcludedVolume": 125483,
     "sdbConcludedVolume": 0,
-    "expVolume": 124984,
+    "expVolume": 124767,
     "cbtVolume": 78550,
-    "expConcludedVolume": 48700,
+    "expConcludedVolume": 93933,
     "cbtConcludedVolume": 31550
   }
 ];
 
-export const LINEUP_LAST_UPDATED = '16/12/2026 09:44';
+export const LINEUP_LAST_UPDATED = '20/12/2026 14:56';
 
 export const OVERALL_TOTALS = {
-  "concludedTotalTons": 1737519,
-  "concludedScTotalTons": 1414616,
+  "concludedTotalTons": 1782752,
+  "concludedScTotalTons": 1459849,
   "concludedSqTotalTons": 322903,
-  "concludedVessels": 49,
-  "concludedSalinorTons": 1490623,
+  "concludedVessels": 50,
+  "concludedSalinorTons": 1535856,
   "concludedSdbTons": 246896,
-  "concludedExpTons": 1030636,
+  "concludedExpTons": 1075869,
   "concludedCbtTons": 706883,
-  "totalTons": 1737519,
-  "scTotalTons": 1414616,
+  "totalTons": 1782752,
+  "scTotalTons": 1459849,
   "sqTotalTons": 322903,
-  "totalVessels": 49,
-  "salinorTotalTons": 1490623,
+  "totalVessels": 50,
+  "salinorTotalTons": 1535856,
   "sdbTotalTons": 246896,
-  "expTotalTons": 1030636,
+  "expTotalTons": 1075869,
   "cbtTotalTons": 706883,
-  "monthlyAverageTons": 144793,
-  "vesselAverageTons": 35460,
-  "operatingTotalTons": 45450,
-  "operatingVessels": 1,
+  "monthlyAverageTons": 148563,
+  "vesselAverageTons": 35655,
+  "operatingTotalTons": 0,
+  "operatingVessels": 0,
   "confirmedVessels": 0,
   "plannedTotalTons": 77834,
   "plannedVessels": 2,
-  "totalProgrammedTons": 1860803
+  "totalProgrammedTons": 1860586
 };
 
 /**
