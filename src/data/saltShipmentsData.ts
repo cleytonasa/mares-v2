@@ -1,6 +1,6 @@
 // Oficial Line-Up & Histórico de Embarque de Sal a Granel - INTERSAL (TERMISA)
 // Período: Janeiro a Dezembro de 2026
-// Atualizado em: 20/12/2026 14:56
+// Atualizado em: 22/12/2026 10:59
 // Gerado automaticamente via sincronizador Intersal
 
 export interface SaltVesselRecord {
@@ -1055,8 +1055,8 @@ export const SALT_SHIPMENTS_2026: SaltVesselRecord[] = [
     "id": "sln2026044",
     "visitCode": "SLN2026044",
     "vesselName": "FEDERAL CLYDE",
-    "loaMeters": 0,
-    "dwt": 0,
+    "loaMeters": 199.98,
+    "dwt": 34564,
     "eta": "25/12/2026 00:01",
     "etb": "25/12/2026 08:00",
     "etd": "27/12/2026 14:00",
@@ -1074,16 +1074,16 @@ export const SALT_SHIPMENTS_2026: SaltVesselRecord[] = [
   {
     "id": "sln2026045",
     "visitCode": "SLN2026045",
-    "vesselName": "TBN",
+    "vesselName": "CL SHA HE",
     "loaMeters": 0,
     "dwt": 0,
     "eta": "26/12/2026 00:01",
     "etb": "27/12/2026 15:00",
     "etd": "31/12/2026 16:00",
     "status": "Previsto",
-    "scVolumeTons": 47000,
+    "scVolumeTons": 46767,
     "sqVolumeTons": 0,
-    "totalVolumeTons": 47000,
+    "totalVolumeTons": 46767,
     "trafficType": "CBT",
     "trafficLabel": "Cabotagem",
     "shipper": "SALINOR",
@@ -1382,21 +1382,21 @@ export const MONTHLY_SALT_SUMMARIES: MonthlySaltSummary[] = [
     "concludedTotalVolume": 125483,
     "concludedScTotal": 100333,
     "concludedSqTotal": 25150,
-    "scTotal": 178167,
+    "scTotal": 177934,
     "sqTotal": 25150,
-    "totalVolume": 203317,
-    "salinorVolume": 203317,
+    "totalVolume": 203084,
+    "salinorVolume": 203084,
     "sdbVolume": 0,
     "salinorConcludedVolume": 125483,
     "sdbConcludedVolume": 0,
     "expVolume": 124767,
-    "cbtVolume": 78550,
+    "cbtVolume": 78317,
     "expConcludedVolume": 93933,
     "cbtConcludedVolume": 31550
   }
 ];
 
-export const LINEUP_LAST_UPDATED = '20/12/2026 14:56';
+export const LINEUP_LAST_UPDATED = '22/12/2026 10:59';
 
 export const OVERALL_TOTALS = {
   "concludedTotalTons": 1782752,
@@ -1420,9 +1420,9 @@ export const OVERALL_TOTALS = {
   "operatingTotalTons": 0,
   "operatingVessels": 0,
   "confirmedVessels": 0,
-  "plannedTotalTons": 77834,
+  "plannedTotalTons": 77601,
   "plannedVessels": 2,
-  "totalProgrammedTons": 1860586
+  "totalProgrammedTons": 1860353
 };
 
 /**
