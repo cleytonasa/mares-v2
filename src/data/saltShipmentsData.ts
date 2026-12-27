@@ -1,6 +1,6 @@
 // Oficial Line-Up & Histórico de Embarque de Sal a Granel - INTERSAL (TERMISA)
 // Período: Janeiro a Dezembro de 2026
-// Atualizado em: 22/12/2026 10:59
+// Atualizado em: 27/12/2026 13:25
 // Gerado automaticamente via sincronizador Intersal
 
 export interface SaltVesselRecord {
@@ -1057,13 +1057,13 @@ export const SALT_SHIPMENTS_2026: SaltVesselRecord[] = [
     "vesselName": "FEDERAL CLYDE",
     "loaMeters": 199.98,
     "dwt": 34564,
-    "eta": "25/12/2026 00:01",
-    "etb": "25/12/2026 08:00",
-    "etd": "27/12/2026 14:00",
-    "status": "Previsto",
-    "scVolumeTons": 30834,
+    "eta": "26/12/2026 12:30",
+    "etb": "26/12/2026 17:00",
+    "etd": "29/12/2026 14:00",
+    "status": "Em operação",
+    "scVolumeTons": 32220,
     "sqVolumeTons": 0,
-    "totalVolumeTons": 30834,
+    "totalVolumeTons": 32220,
     "trafficType": "EXP",
     "trafficLabel": "Exportação",
     "shipper": "SALINOR",
@@ -1077,7 +1077,7 @@ export const SALT_SHIPMENTS_2026: SaltVesselRecord[] = [
     "vesselName": "CL SHA HE",
     "loaMeters": 0,
     "dwt": 0,
-    "eta": "26/12/2026 00:01",
+    "eta": "27/12/2026 00:01",
     "etb": "27/12/2026 15:00",
     "etd": "31/12/2026 16:00",
     "status": "Previsto",
@@ -1376,27 +1376,27 @@ export const MONTHLY_SALT_SUMMARIES: MonthlySaltSummary[] = [
     "year": 2026,
     "vesselCount": 5,
     "concludedCount": 3,
-    "operatingCount": 0,
+    "operatingCount": 1,
     "confirmedCount": 0,
-    "plannedCount": 2,
+    "plannedCount": 1,
     "concludedTotalVolume": 125483,
     "concludedScTotal": 100333,
     "concludedSqTotal": 25150,
-    "scTotal": 177934,
+    "scTotal": 179320,
     "sqTotal": 25150,
-    "totalVolume": 203084,
-    "salinorVolume": 203084,
+    "totalVolume": 204470,
+    "salinorVolume": 204470,
     "sdbVolume": 0,
     "salinorConcludedVolume": 125483,
     "sdbConcludedVolume": 0,
-    "expVolume": 124767,
+    "expVolume": 126153,
     "cbtVolume": 78317,
     "expConcludedVolume": 93933,
     "cbtConcludedVolume": 31550
   }
 ];
 
-export const LINEUP_LAST_UPDATED = '22/12/2026 10:59';
+export const LINEUP_LAST_UPDATED = '27/12/2026 13:25';
 
 export const OVERALL_TOTALS = {
   "concludedTotalTons": 1782752,
@@ -1417,12 +1417,12 @@ export const OVERALL_TOTALS = {
   "cbtTotalTons": 706883,
   "monthlyAverageTons": 148563,
   "vesselAverageTons": 35655,
-  "operatingTotalTons": 0,
-  "operatingVessels": 0,
+  "operatingTotalTons": 32220,
+  "operatingVessels": 1,
   "confirmedVessels": 0,
-  "plannedTotalTons": 77601,
-  "plannedVessels": 2,
-  "totalProgrammedTons": 1860353
+  "plannedTotalTons": 46767,
+  "plannedVessels": 1,
+  "totalProgrammedTons": 1861739
 };
 
 /**
