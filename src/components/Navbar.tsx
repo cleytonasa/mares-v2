@@ -2,6 +2,7 @@ import React from 'react';
 import { Anchor, BarChart3, Bell, BellRing, Compass, Map, Ship, Table, Waves } from 'lucide-react';
 import { PortConfig, CustomUserLocation } from '../types/maritime';
 import { IntersalLogo } from './IntersalLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface NavbarProps {
   activePort: PortConfig;
@@ -44,8 +45,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          {/* Right Controls: Notification Action + Compact Live Clock */}
+          {/* Right Controls: PWA Install + Notification Action + Compact Live Clock */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* In-App Install Button (Web Install API / beforeinstallprompt / iOS) */}
+            <PWAInstallButton />
+
             {/* Notification Bell Button */}
             <button
               onClick={onOpenNotifications}

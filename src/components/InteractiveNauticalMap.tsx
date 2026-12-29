@@ -12,10 +12,18 @@ import {
   ArrowRight,
   RotateCcw,
   Wind,
+  Radio,
 } from 'lucide-react';
 import { PortConfig, CustomUserLocation, WeatherData } from '../types/maritime';
 import { CurrentTideState } from '../utils/tideCalculations';
 import { decimalToDMS } from '../data/vesselTrafficData';
+import {
+  TSI_BARGES_AIS,
+  AIS_REPORT_TIMESTAMP,
+  TsiBargeAisInfo,
+  fetchLiveRegionalAisVessels,
+  buildVesselFinderAisUrl,
+} from '../data/tsiBargesAis';
 
 interface InteractiveNauticalMapProps {
   port: PortConfig;
@@ -40,11 +48,65 @@ export const InteractiveNauticalMap: React.FC<InteractiveNauticalMapProps> = ({
 }) => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
-  const [mapType, setMapType] = useState<'satellite' | 'nautical'>('nautical');
+  const [mapType, setMapType] = useState<'satellite' | 'nautical' | 'ais'>('nautical');
+  const [aisViewport, setAisViewport] = useState<{ lat: number; lon: number; zoom: number }>({
+    lat: -4.87,
+    lon: -37.04,
+    zoom: 11,
+  });
+  const [aisVessels, setAisVessels] = useState<TsiBargeAisInfo[]>(TSI_BARGES_AIS);
   const [showRangeRings, setShowRangeRings] = useState<boolean>(true);
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [isRealGps, setIsRealGps] = useState<boolean>(false);
+
+  // Fetch live regional AIS positions (Open Waters AIS) and merge with the 5 TSI barges
+  useEffect(() => {
+    let active = true;
+    const syncLiveAis = async () => {
+      const liveList = await fetchLiveRegionalAisVessels();
+      if (!active || liveList.length === 0) return;
+
+      setAisVessels(() => {
+        const liveByMmsi = new Map(liveList.map((v) => [v.mmsi, v]));
+        const mergedKnown = TSI_BARGES_AIS.map((known) => {
+          const live = liveByMmsi.get(known.mmsi);
+          if (!live) return known;
+          liveByMmsi.delete(known.mmsi);
+          return {
+            ...known,
+            lat: live.lat,
+            lng: live.lng,
+            speedKnots: live.speedKnots,
+            courseDeg: live.courseDeg,
+            navStatus: live.navStatus,
+            lastSignalText: live.lastSignalText,
+            vesselLocalTime: live.vesselLocalTime,
+            freshness: 'recent' as const,
+            observation: live.observation,
+            source: 'live' as const,
+          };
+        });
+        return [...mergedKnown, ...Array.from(liveByMmsi.values())];
+      });
+    };
+
+    syncLiveAis();
+    const interval = setInterval(syncLiveAis, 60000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, []);
+
+  // Invalidate Leaflet layout when returning from AIS Radar mode
+  useEffect(() => {
+    if (mapType !== 'ais' && mapInstanceRef.current) {
+      setTimeout(() => {
+        mapInstanceRef.current?.invalidateSize();
+      }, 60);
+    }
+  }, [mapType]);
 
   // Nautical Route Calculation & Speed Controller (knots)
   const [activeRoute, setActiveRoute] = useState<TerminalRouteId>('areia_branca');
@@ -188,7 +250,7 @@ export const InteractiveNauticalMap: React.FC<InteractiveNauticalMapProps> = ({
   // Update Layers & Markers
   useEffect(() => {
     const map = mapInstanceRef.current;
-    if (!map) return;
+    if (!map || mapType === 'ais') return;
 
     // Clear existing overlay layers
     map.eachLayer((layer) => {
@@ -501,7 +563,85 @@ export const InteractiveNauticalMap: React.FC<InteractiveNauticalMapProps> = ({
         opacity: 0.4,
       }).addTo(map);
     }
-  }, [port, mapType, userLocation, showRangeRings, tideState.currentHeight, activeRoute]);
+    // 3. AIS Vessels directly on the Leaflet Nautical / Satellite Map (5 TSI Barges + Live Regional AIS)
+    aisVessels.forEach((vessel) => {
+      const palette =
+        vessel.freshness === 'recent'
+          ? { fill: '#10b981', border: '#ecfdf5', badgeBg: 'rgba(6, 78, 59, 0.92)', badgeBorder: '#34d399', text: '#ecfdf5', statusColor: '#059669' }
+          : vessel.freshness === 'stale'
+          ? { fill: '#f59e0b', border: '#fef3c7', badgeBg: 'rgba(120, 53, 15, 0.92)', badgeBorder: '#fbbf24', text: '#fef3c7', statusColor: '#d97706' }
+          : { fill: '#64748b', border: '#e2e8f0', badgeBg: 'rgba(30, 41, 59, 0.92)', badgeBorder: '#94a3b8', text: '#e2e8f0', statusColor: '#475569' };
+
+      const isMoving = vessel.speedKnots >= 0.5;
+      const vesselShapeSvg = isMoving
+        ? `<svg width="22" height="22" viewBox="0 0 24 24" style="transform: rotate(${vessel.courseDeg}deg); filter: drop-shadow(0 1px 3px rgba(0,0,0,0.75));">
+             <path d="M12 2 L19 20 L12 16.5 L5 20 Z" fill="${palette.fill}" stroke="${palette.border}" stroke-width="1.8" stroke-linejoin="round" />
+           </svg>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" style="filter: drop-shadow(0 1px 3px rgba(0,0,0,0.75));">
+             <circle cx="12" cy="12" r="7" fill="${palette.fill}" stroke="${palette.border}" stroke-width="2.2" />
+             <path d="M12 5 L12 12" stroke="${palette.border}" stroke-width="2" stroke-linecap="round" transform="rotate(${vessel.courseDeg} 12 12)" />
+           </svg>`;
+
+      const vesselIcon = L.divIcon({
+        className: 'custom-ais-vessel-marker',
+        html: `
+          <div style="display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%); pointer-events: auto;">
+            ${vesselShapeSvg}
+            <div style="margin-top: 2px; background: ${palette.badgeBg}; color: ${palette.text}; border: 1px solid ${palette.badgeBorder}; border-radius: 4px; padding: 1px 5px; font-family: monospace; font-size: 9px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.55); line-height: 1.25;">
+              ${vessel.aisName}${vessel.speedKnots > 0 ? ` • ${vessel.speedKnots.toFixed(1)}kn` : ''}
+            </div>
+          </div>
+        `,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+
+      const dmsLat = decimalToDMS(vessel.lat, true);
+      const dmsLng = decimalToDMS(vessel.lng, false);
+      const sourceBadge =
+        vessel.source === 'live'
+          ? '<span style="background:#dcfce7;color:#166534;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;">AO VIVO (AIS)</span>'
+          : `<span style="background:#f1f5f9;color:#334155;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;">Relatório AIS ${AIS_REPORT_TIMESTAMP}</span>`;
+
+      L.marker([vessel.lat, vessel.lng], {
+        icon: vesselIcon,
+        zIndexOffset: vessel.freshness === 'recent' ? 750 : 650,
+      })
+        .addTo(map)
+        .bindPopup(`
+          <div style="font-family: sans-serif; color: #0f172a; padding: 4px; min-width: 235px; max-width: 280px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 6px;">
+              <div>
+                <h4 style="margin: 0; font-weight: 800; color: #0f172a; font-size: 13px;">🚢 ${vessel.name}</h4>
+                <div style="font-size: 10.5px; color: #64748b; font-family: monospace; margin-top: 1px;">
+                  MMSI: <strong>${vessel.mmsi}</strong>${vessel.callSign ? ` • ${vessel.callSign}` : ''}
+                </div>
+              </div>
+            </div>
+            <div style="margin-bottom: 6px;">${sourceBadge}</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 11px; margin-bottom: 6px;">
+              <div><span style="color:#64748b;">Velocidade:</span> <strong>${vessel.speedKnots.toFixed(1)} kn</strong></div>
+              <div><span style="color:#64748b;">Rumo:</span> <strong>${vessel.courseDeg}°</strong></div>
+              <div style="grid-column: span 2;"><span style="color:#64748b;">Tipo:</span> <strong>${vessel.vesselType} (${vessel.flag})</strong></div>
+              <div style="grid-column: span 2;"><span style="color:#64748b;">Viagem:</span> <strong>${vessel.voyage}</strong></div>
+              <div style="grid-column: span 2;"><span style="color:#64748b;">Último sinal:</span> <strong style="color:${palette.statusColor};">${vessel.lastSignalText}</strong></div>
+              <div style="grid-column: span 2; font-family: monospace; font-size: 10px; color: #475569;">${dmsLat} ${dmsLng}</div>
+            </div>
+            <p style="margin: 0 0 8px 0; font-size: 10.5px; color: #475569; line-height: 1.35; background: #f8fafc; padding: 5px 6px; border-radius: 6px; border: 1px solid #e2e8f0;">
+              ${vessel.observation}
+            </p>
+            <div style="display: flex; gap: 6px; font-size: 11px;">
+              <a href="https://www.vesselfinder.com/vessels/details/${vessel.mmsi}" target="_blank" rel="noopener noreferrer" style="flex:1; text-align:center; background:#0284c7; color:#ffffff; text-decoration:none; padding:4px 6px; border-radius:6px; font-weight:700;">
+                VesselFinder ↗
+              </a>
+              <a href="https://www.marinetraffic.com/en/ais/details/ships/mmsi:${vessel.mmsi}" target="_blank" rel="noopener noreferrer" style="flex:1; text-align:center; background:#059669; color:#ffffff; text-decoration:none; padding:4px 6px; border-radius:6px; font-weight:700;">
+                MarineTraffic ↗
+              </a>
+            </div>
+          </div>
+        `);
+    });
+  }, [port, mapType, userLocation, showRangeRings, tideState.currentHeight, activeRoute, aisVessels]);
 
   return (
     <div className="bg-slate-900/90 rounded-xl sm:rounded-2xl border border-slate-800 p-1.5 sm:p-2.5 shadow-xl text-slate-100 flex flex-col">
@@ -727,67 +867,106 @@ export const InteractiveNauticalMap: React.FC<InteractiveNauticalMapProps> = ({
       })()}
 
       {/* Map Canvas */}
-      <div className="relative w-full h-[calc(100vh-250px)] min-h-[460px] rounded-lg sm:rounded-xl overflow-hidden border border-slate-800 shadow-inner bg-slate-950">
-        <div ref={mapContainerRef} className="w-full h-full z-0" />
+      <div className="relative w-full h-[calc(100vh-250px)] min-h-[480px] rounded-lg sm:rounded-xl overflow-hidden border border-slate-800 shadow-inner bg-slate-950">
+        {/* Leaflet Nautical / Satellite Map Container (kept mounted so state is preserved) */}
+        <div ref={mapContainerRef} className={mapType === 'ais' ? 'hidden' : 'w-full h-full z-0'} />
 
-        {/* Live Depth Overlay Card in Top-Left (Compact & Sleek) */}
-        <div className="absolute top-2.5 left-2.5 z-10 bg-slate-950/90 border border-slate-700/80 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl shadow-xl backdrop-blur text-xs font-mono text-slate-200 pointer-events-auto">
-          <span className="text-[9px] uppercase text-cyan-400 font-bold block leading-tight">
-            {isRealGps ? 'Localização Real' : 'Posição no Mapa'}
-          </span>
-          <div className="flex items-baseline gap-1.5 mt-0.5">
-            <span className="text-base sm:text-lg font-black text-white leading-none">
-              {(userLocation.estimatedBaseZHDepth + tideState.currentHeight).toFixed(2)} m
+        {/* Live AIS Radar Iframe (VesselFinder real-time AIS feed) */}
+        {mapType === 'ais' && (
+          <iframe
+            key={`${aisViewport.lat}-${aisViewport.lon}-${aisViewport.zoom}`}
+            title="Radar AIS em Tempo Real - Região TSI Areia Branca e Macau"
+            src={buildVesselFinderAisUrl({
+              lat: aisViewport.lat,
+              lon: aisViewport.lon,
+              zoom: aisViewport.zoom,
+              showTrack: false,
+            })}
+            className="w-full h-full border-0 bg-slate-950"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        )}
+
+        {/* Live Depth Overlay Card in Top-Left (Compact & Sleek, visible on Leaflet map modes) */}
+        {mapType !== 'ais' && (
+          <div className="absolute top-2.5 left-2.5 z-10 bg-slate-950/90 border border-slate-700/80 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl shadow-xl backdrop-blur text-xs font-mono text-slate-200 pointer-events-auto">
+            <span className="text-[9px] uppercase text-cyan-400 font-bold block leading-tight">
+              {isRealGps ? 'Localização Real' : 'Posição no Mapa'}
             </span>
-            <span className="text-[9px] sm:text-[10px] text-slate-400">lâmina total</span>
+            <div className="flex items-baseline gap-1.5 mt-0.5">
+              <span className="text-base sm:text-lg font-black text-white leading-none">
+                {(userLocation.estimatedBaseZHDepth + tideState.currentHeight).toFixed(2)} m
+              </span>
+              <span className="text-[9px] sm:text-[10px] text-slate-400">lâmina total</span>
+            </div>
+            <div className="text-[9px] text-slate-400 mt-0.5 font-mono leading-tight">
+              {userLocation.dmsLat} {userLocation.dmsLng}
+            </div>
           </div>
-          <div className="text-[9px] text-slate-400 mt-0.5 font-mono leading-tight">
-            {userLocation.dmsLat} {userLocation.dmsLng}
-          </div>
-        </div>
+        )}
 
         {/* Floating Layer Controls in Top-Right */}
         <div className="absolute top-2.5 right-2.5 z-10 flex items-center p-0.5 bg-slate-950/90 backdrop-blur rounded-lg border border-slate-700/80 text-[11px] shadow-lg">
           <button
+            type="button"
             onClick={() => setMapType('satellite')}
-            className={`px-2 py-1 rounded-md font-medium transition ${
+            className={`px-2 py-1 rounded-md font-medium transition cursor-pointer ${
               mapType === 'satellite' ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
             }`}
           >
             Satélite
           </button>
           <button
+            type="button"
             onClick={() => setMapType('nautical')}
-            className={`px-2 py-1 rounded-md font-medium transition ${
+            className={`px-2 py-1 rounded-md font-medium transition cursor-pointer ${
               mapType === 'nautical' ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
             }`}
           >
             Carta Náutica
+          </button>
+          <button
+            type="button"
+            onClick={() => setMapType('ais')}
+            className={`px-2 py-1 rounded-md font-semibold transition flex items-center gap-1 cursor-pointer ${
+              mapType === 'ais' ? 'bg-emerald-600 text-white shadow-sm' : 'text-emerald-300 hover:text-white'
+            }`}
+            title="Abrir Radar AIS ao vivo com embarcações próximas na região"
+          >
+            <Radio className="w-3 h-3" />
+            Radar AIS
           </button>
         </div>
 
         {/* Quick Port Focus Buttons in Bottom-Left */}
         <div className="absolute bottom-3 left-3 right-3 sm:right-auto z-10 flex gap-1.5 flex-wrap">
           <button
+            type="button"
             onClick={() => {
-              if (mapInstanceRef.current) {
+              if (mapType === 'ais') {
+                setAisViewport({ lat: -4.95, lon: -36.85, zoom: 10 });
+              } else if (mapInstanceRef.current) {
                 mapInstanceRef.current.setView([-4.95, -36.90], 10);
               }
             }}
-            className="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shadow-lg backdrop-blur transition border bg-slate-900/90 text-cyan-300 border-cyan-500/50 hover:bg-slate-800"
+            className="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shadow-lg backdrop-blur transition border bg-slate-900/90 text-cyan-300 border-cyan-500/50 hover:bg-slate-800 cursor-pointer"
             title="Visão ampla pegando Barra de Areia Branca, TERMISA e Macau"
           >
             Visão Geral (RN)
           </button>
           <button
+            type="button"
             onClick={() => {
               onSelectPort('areia_branca');
-              if (mapInstanceRef.current) {
+              if (mapType === 'ais') {
+                setAisViewport({ lat: -4.825, lon: -37.040, zoom: 12 });
+              } else if (mapInstanceRef.current) {
                 mapInstanceRef.current.setView([-4.825, -37.040], 12);
               }
             }}
-            className={`px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shadow-lg backdrop-blur transition border ${
-              port.id === 'areia_branca'
+            className={`px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shadow-lg backdrop-blur transition border cursor-pointer ${
+              port.id === 'areia_branca' && mapType !== 'ais'
                 ? 'bg-cyan-600 text-white border-cyan-400'
                 : 'bg-slate-900/90 text-slate-300 border-slate-700 hover:bg-slate-800'
             }`}
@@ -795,33 +974,49 @@ export const InteractiveNauticalMap: React.FC<InteractiveNauticalMapProps> = ({
             Focar TSI
           </button>
           <button
+            type="button"
             onClick={() => {
               onSelectPort('macau');
-              if (mapInstanceRef.current) {
+              if (mapType === 'ais') {
+                setAisViewport({ lat: -5.0683, lon: -36.6342, zoom: 12 });
+              } else if (mapInstanceRef.current) {
                 mapInstanceRef.current.setView([-5.0683, -36.6342], 12);
               }
             }}
-            className={`px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shadow-lg backdrop-blur transition border ${
-              port.id === 'macau'
+            className={`px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shadow-lg backdrop-blur transition border cursor-pointer ${
+              port.id === 'macau' && mapType !== 'ais'
                 ? 'bg-cyan-600 text-white border-cyan-400'
                 : 'bg-slate-900/90 text-slate-300 border-slate-700 hover:bg-slate-800'
             }`}
           >
             Focar Macau
           </button>
-          <button
-            onClick={() => {
-              if (isRealGps && mapInstanceRef.current) {
-                mapInstanceRef.current.setView([userLocation.lat, userLocation.lng], 15);
-              } else {
-                requestDeviceLocation();
-              }
-            }}
-            className="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shadow-lg backdrop-blur transition border bg-slate-900/90 text-cyan-300 border-cyan-500/50 hover:bg-slate-800 flex items-center gap-1"
-          >
-            <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
-            Minha Posição
-          </button>
+          {mapType === 'ais' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setAisViewport({ lat: -5.105, lon: -36.320, zoom: 11 });
+              }}
+              className="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shadow-lg backdrop-blur transition border bg-slate-900/90 text-slate-300 border-slate-700 hover:bg-slate-800 cursor-pointer"
+            >
+              Focar Guamaré
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                if (isRealGps && mapInstanceRef.current) {
+                  mapInstanceRef.current.setView([userLocation.lat, userLocation.lng], 15);
+                } else {
+                  requestDeviceLocation();
+                }
+              }}
+              className="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shadow-lg backdrop-blur transition border bg-slate-900/90 text-cyan-300 border-cyan-500/50 hover:bg-slate-800 flex items-center gap-1 cursor-pointer"
+            >
+              <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
+              Minha Posição
+            </button>
+          )}
         </div>
       </div>
     </div>

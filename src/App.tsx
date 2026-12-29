@@ -12,6 +12,7 @@ import { AlertSettingsModal } from './components/AlertSettingsModal';
 import { NotificationModal } from './components/NotificationModal';
 import { SaltShipmentsDashboard } from './components/SaltShipmentsDashboard';
 import { VesselKpisDashboard } from './components/VesselKpisDashboard';
+import { OfflineIndicator } from './components/PWAInstallButton';
 import { PORTS_DATA } from './data/portsData';
 import { PortConfig, WeatherData, AlertThresholds, CustomUserLocation } from './types/maritime';
 import { INITIAL_USER_LOCATION, decimalToDMS } from './data/vesselTrafficData';
@@ -378,6 +379,8 @@ export default function App() {
         port={activePort}
         tideState={currentTideState}
       />
+      {/* Offline Connectivity Indicator */}
+      <OfflineIndicator />
     </div>
   );
 }
