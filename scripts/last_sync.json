@@ -1,10 +1,10 @@
 {
-  "lastSyncTime": "2026-12-27T16:39:17.713Z",
-  "pdfHash": "59eec903a6169ecc71328605933b3bb445eee8a39c1ce8842d4fbcb7431512b2",
-  "lastModified": "Sun, 27 Dec 2026 16:27:07 GMT",
-  "etag": "\"5409b-663a0073f01f8\"",
-  "contentLength": "344219",
-  "lineupLastUpdated": "27/12/2026 13:25",
-  "totalVessels": 52,
-  "totalProgrammedTons": 1861739
+  "lastSyncTime": "2026-12-30T18:44:11.107Z",
+  "pdfHash": "03ccc592055edd1431fb854d41e699f79e112fe98d4d8f32997b8a5b802c2050",
+  "lastModified": "Wed, 30 Dec 2026 15:09:54 GMT",
+  "etag": "\"5650c-663db4c9fe93c\"",
+  "contentLength": "353548",
+  "lineupLastUpdated": "30/12/2026 12:09",
+  "totalVessels": 57,
+  "totalProgrammedTons": 2046939
 }
