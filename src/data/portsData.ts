@@ -7,7 +7,7 @@ export const PORTS_DATA: Record<'areia_branca' | 'macau', PortConfig> = {
     fullName: 'Porto de Areia Branca',
     state: 'RN',
     chartNumber: 'Carta DHN 703 / 701',
-    dhnStation: 'DG6-63 (DHN 27 Componentes)',
+    dhnStation: 'DG6-DG 64 (DHN 27 Componentes)',
     coordinates: {
       lat: -4.818417, // 4°49'06.3"S
       lng: -37.044389, // 37°02'39.8"W (Exact requested coordinates)

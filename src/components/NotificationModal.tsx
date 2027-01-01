@@ -259,7 +259,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         {/* Footer */}
         <div className="flex items-center justify-between p-4 bg-slate-950 border-t border-slate-800">
           <span className="text-[10px] text-slate-500 font-mono">
-            {port.name} • DHN 2026
+            {port.name} • DHN 2027
           </span>
           <div className="flex items-center gap-2">
             <button

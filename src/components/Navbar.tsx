@@ -150,20 +150,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               <button
-                id="nav-tab-kpis"
-                onClick={() => onChangeTab('kpis')}
-                title="KPIs Operacionais de Navios"
-                className={`px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[10.5px] sm:text-xs font-medium transition flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
-                  activeTab === 'kpis'
-                    ? 'bg-slate-800 text-cyan-300 font-semibold border border-cyan-500/40 shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
-                }`}
-              >
-                <BarChart3 className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-emerald-400" />
-                <span>KPIs</span>
-              </button>
-
-              <button
                 id="nav-tab-map"
                 onClick={() => onChangeTab('map')}
                 title="Mapa Náutico Georreferenciado"
@@ -176,6 +162,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Map className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-indigo-400" />
                 <span className="hidden sm:inline">Mapa Náutico</span>
                 <span className="sm:hidden">Mapa</span>
+              </button>
+
+              <button
+                id="nav-tab-kpis"
+                onClick={() => onChangeTab('kpis')}
+                title="KPIs Operacionais de Navios"
+                className={`px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[10.5px] sm:text-xs font-medium transition flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
+                  activeTab === 'kpis'
+                    ? 'bg-slate-800 text-cyan-300 font-semibold border border-cyan-500/40 shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                }`}
+              >
+                <BarChart3 className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-emerald-400" />
+                <span>KPIs</span>
               </button>
 
               <button

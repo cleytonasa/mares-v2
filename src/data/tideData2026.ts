@@ -1,9 +1,15 @@
 import { DayTides, MoonPhase, TideEvent } from '../types/maritime';
-import { JAN_2026, FEB_2026, MAR_2026, APR_2026 } from './tides/jan_apr';
+import { JAN_2026, FEB_2026, MAR_2026, APR_2026, RawDayTide } from './tides/jan_apr';
 import { MAY_2026, JUN_2026, JUL_2026, AUG_2026 } from './tides/may_aug';
 import { SEP_2026, OCT_2026, NOV_2026, DEC_2026 } from './tides/sep_dec';
+import { JAN_2027, FEB_2027, MAR_2027, APR_2027 } from './tides/jan_apr_2027';
+import { MAY_2027, JUN_2027, JUL_2027, AUG_2027 } from './tides/may_aug_2027';
+import { SEP_2027, OCT_2027, NOV_2027, DEC_2027 } from './tides/sep_dec_2027';
 
-const MONTH_RAW_MAP: Record<number, Record<number, [string, number][]>> = {
+export const AVAILABLE_TIDE_YEARS = [2027, 2026] as const;
+export type SupportedTideYear = (typeof AVAILABLE_TIDE_YEARS)[number];
+
+const MONTH_RAW_MAP_2026: Record<number, Record<number, RawDayTide>> = {
   1: JAN_2026,
   2: FEB_2026,
   3: MAR_2026,
@@ -18,13 +24,33 @@ const MONTH_RAW_MAP: Record<number, Record<number, [string, number][]>> = {
   12: DEC_2026,
 };
 
+const MONTH_RAW_MAP_2027: Record<number, Record<number, RawDayTide>> = {
+  1: JAN_2027,
+  2: FEB_2027,
+  3: MAR_2027,
+  4: APR_2027,
+  5: MAY_2027,
+  6: JUN_2027,
+  7: JUL_2027,
+  8: AUG_2027,
+  9: SEP_2027,
+  10: OCT_2027,
+  11: NOV_2027,
+  12: DEC_2027,
+};
+
+const YEAR_RAW_MAP: Record<SupportedTideYear, Record<number, Record<number, RawDayTide>>> = {
+  2026: MONTH_RAW_MAP_2026,
+  2027: MONTH_RAW_MAP_2027,
+};
+
 // 2026 Official DHN Moon Phases
 const MOON_PHASES_2026: Record<string, MoonPhase> = {
   '1-3': 'full',
   '1-10': 'last_quarter',
   '1-18': 'new',
   '1-26': 'first_quarter',
-  
+
   '2-1': 'full',
   '2-9': 'last_quarter',
   '2-17': 'new',
@@ -83,19 +109,99 @@ const MOON_PHASES_2026: Record<string, MoonPhase> = {
   '12-31': 'last_quarter',
 };
 
+// 2027 Official DHN Moon Phases (DG6-DG 64 - Porto de Areia Branca - TERMISA)
+const MOON_PHASES_2027: Record<string, MoonPhase> = {
+  '1-7': 'new',
+  '1-15': 'first_quarter',
+  '1-22': 'full',
+  '1-29': 'last_quarter',
+
+  '2-6': 'new',
+  '2-14': 'first_quarter',
+  '2-20': 'full',
+  '2-28': 'last_quarter',
+
+  '3-8': 'new',
+  '3-15': 'first_quarter',
+  '3-22': 'full',
+  '3-30': 'last_quarter',
+
+  '4-6': 'new',
+  '4-13': 'first_quarter',
+  '4-20': 'full',
+  '4-29': 'last_quarter',
+
+  '5-6': 'new',
+  '5-13': 'first_quarter',
+  '5-20': 'full',
+  '5-28': 'last_quarter',
+
+  '6-4': 'new',
+  '6-11': 'first_quarter',
+  '6-19': 'full',
+  '6-27': 'last_quarter',
+
+  '7-4': 'new',
+  '7-10': 'first_quarter',
+  '7-18': 'full',
+  '7-26': 'last_quarter',
+
+  '8-2': 'new',
+  '8-9': 'first_quarter',
+  '8-17': 'full',
+  '8-25': 'last_quarter',
+  '8-31': 'new',
+
+  '9-7': 'first_quarter',
+  '9-15': 'full',
+  '9-23': 'last_quarter',
+  '9-30': 'new',
+
+  '10-7': 'first_quarter',
+  '10-15': 'full',
+  '10-22': 'last_quarter',
+  '10-29': 'new',
+
+  '11-6': 'first_quarter',
+  '11-14': 'full',
+  '11-21': 'last_quarter',
+  '11-28': 'new',
+
+  '12-6': 'first_quarter',
+  '12-13': 'full',
+  '12-20': 'last_quarter',
+  '12-27': 'new',
+};
+
+const MOON_PHASES_BY_YEAR: Record<SupportedTideYear, Record<string, MoonPhase>> = {
+  2026: MOON_PHASES_2026,
+  2027: MOON_PHASES_2027,
+};
+
 const DAY_NAMES = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
 
+export function resolveSupportedTideYear(year: number): SupportedTideYear {
+  return year <= 2026 ? 2026 : 2027;
+}
+
 export function getTidesForDay(year: number, month: number, day: number): DayTides {
-  // Safe default to 2026 data if year differs
+  const resolvedYear = resolveSupportedTideYear(year);
   const targetMonth = Math.min(Math.max(month, 1), 12);
-  const monthData = MONTH_RAW_MAP[targetMonth] || JAN_2026;
-  const rawEvents = monthData[day] || monthData[1] || [["00:00", 1.88], ["06:00", 3.2], ["12:00", 0.5], ["18:00", 3.3]];
+  const yearMap = YEAR_RAW_MAP[resolvedYear];
+  const monthData = yearMap[targetMonth] || yearMap[1];
+  const rawEvents =
+    monthData[day] ||
+    monthData[1] || [
+      ['00:00', 1.88],
+      ['06:00', 3.2],
+      ['12:00', 0.5],
+      ['18:00', 3.3],
+    ];
 
   // Determine high or low based on relative heights
   const events: TideEvent[] = rawEvents.map(([time, height], idx) => {
     let type: 'high' | 'low' = 'high';
     if (idx === 0) {
-      // Compare with second item if exists
       if (rawEvents.length > 1) {
         type = height > rawEvents[1][1] ? 'high' : 'low';
       } else {
@@ -111,7 +217,7 @@ export function getTidesForDay(year: number, month: number, day: number): DayTid
   const dateObj = new Date(year, month - 1, day);
   const dayOfWeek = DAY_NAMES[dateObj.getDay()];
   const moonPhaseKey = `${month}-${day}`;
-  const moonPhase = MOON_PHASES_2026[moonPhaseKey] || null;
+  const moonPhase = MOON_PHASES_BY_YEAR[resolvedYear][moonPhaseKey] || null;
 
   return {
     day,

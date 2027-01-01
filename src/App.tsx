@@ -245,7 +245,9 @@ export default function App() {
                       </span>
                       <Table className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 group-hover:text-cyan-400 shrink-0 transition" />
                     </div>
-                    <h4 className="text-xs sm:text-sm font-bold text-white leading-tight">DHN 2026</h4>
+                    <h4 className="text-xs sm:text-sm font-bold text-white leading-tight">
+                      DHN {effectiveTime.getFullYear() >= 2027 ? 2027 : 2026}
+                    </h4>
                     <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 sm:mt-1 leading-snug line-clamp-2">
                       365 dias, fases lunares, sizígias e quadraturas.
                     </p>

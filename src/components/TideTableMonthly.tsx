@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { Calendar, Search, Printer, Download, Sparkles, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PortConfig, DayTides } from '../types/maritime';
-import { getMonthTides } from '../data/tideData2026';
+import {
+  AVAILABLE_TIDE_YEARS,
+  SupportedTideYear,
+  getMonthTides,
+  resolveSupportedTideYear,
+} from '../data/tideData2026';
 
 interface TideTableMonthlyProps {
   port: PortConfig;
@@ -19,9 +24,12 @@ export const TideTableMonthly: React.FC<TideTableMonthlyProps> = ({
   selectedDate,
   onSelectDate,
 }) => {
+  const [selectedYear, setSelectedYear] = useState<SupportedTideYear>(() =>
+    resolveSupportedTideYear(selectedDate.getFullYear())
+  );
   const [selectedMonth, setSelectedMonth] = useState<number>(selectedDate.getMonth() + 1);
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const year = 2026;
+  const year = selectedYear;
 
   const monthTides = getMonthTides(year, selectedMonth);
 
@@ -75,7 +83,7 @@ export const TideTableMonthly: React.FC<TideTableMonthlyProps> = ({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-base font-bold text-white uppercase tracking-tight flex items-center gap-2">
               <Calendar className="w-5 h-5 text-cyan-400" />
               Tábua Anual de Marés {year}
@@ -83,6 +91,22 @@ export const TideTableMonthly: React.FC<TideTableMonthlyProps> = ({
             <span className="px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-700/50 text-xs font-mono font-bold">
               {port.name}
             </span>
+            <div className="inline-flex items-center p-0.5 bg-slate-950 rounded-lg border border-slate-800 text-xs font-mono">
+              {AVAILABLE_TIDE_YEARS.map((y) => (
+                <button
+                  key={y}
+                  type="button"
+                  onClick={() => setSelectedYear(y)}
+                  className={`px-2 py-0.5 rounded-md font-bold transition cursor-pointer ${
+                    selectedYear === y
+                      ? 'bg-cyan-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {y}
+                </button>
+              ))}
+            </div>
           </div>
           <p className="text-xs text-slate-400 mt-1 font-mono">
             {port.fullName} • Nível Médio {port.meanLevel}m
@@ -151,6 +175,7 @@ export const TideTableMonthly: React.FC<TideTableMonthlyProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
         {filteredDays.map((dayTide) => {
           const isToday =
+            selectedDate.getFullYear() === year &&
             selectedDate.getDate() === dayTide.day &&
             selectedDate.getMonth() + 1 === selectedMonth;
 
